@@ -227,11 +227,12 @@ LEFT JOIN students s ON s.id =e.student_id
 WHERE e.student_id =2;
 
 -- 12. List all students not enrolled in any courses.
--- SELECT c.name AS course_name,
--- 	s.name AS student_name
--- FROM courses c 
--- LEFT JOIN enrollments e ON e.course_id =c.id
--- LEFT JOIN students s ON s.id =e.student_id;
+SELECT s.id AS student_id,
+		s.name AS student_name,
+		e.course_id AS course_id
+FROM students s 
+LEFT JOIN enrollments e ON e.course_id =s.id
+WHERE e.student_id IS NULL;
 
 -- 13. List all courses (show instructor name too).
 SELECT c.name AS course_name,
@@ -244,7 +245,96 @@ SELECT c.name AS course_name,
 	d.name AS department_name,
 	i.name AS instructor_name
 FROM courses c
-LEFT JOIN departments d ON d.id =c.department_id
-LEFT JOIN instructors i ON i.id =c.instructor_id;
+INNER JOIN departments d ON d.id =c.department_id
+INNER JOIN instructors i ON i.id =c.instructor_id
+WHERE c.id=3;
 
--- 15. List all students in a particular course.̀̀
+-- 15. List all students in a particular course.
+SELECT s.id AS student_id,
+	s.name AS student_name 
+FROM students s
+INNER JOIN enrollments e ON e.student_id = s.id
+WHERE e.course_id =4;
+
+-- 16. Find how many students are enrolled in each course (aggregated).
+SELECT c.name AS course_name,
+	COUNT(s.id) AS total_students
+FROM courses c
+LEFT JOIN enrollments e ON e.course_id =c.id
+LEFT JOIN students s ON e.student_id = s.id
+GROUP BY c.name;
+
+-- 17. List all enrollments (student/course pairs).
+SELECT s.name AS student_name,
+	c.name AS course_name
+FROM enrollments e
+LEFT JOIN students s ON s.id =e.student_id
+LEFT JOIN courses c ON c.id =e.course_id;
+
+-- 18. Enroll a student in a course (INSERT into pivot).
+INSERT INTO enrollments(student_id,course_id,created_at,updated_at)
+VALUES
+(5,7,NOW(),NOW());
+
+-- 19. Unenroll a student from a course (DELETE from pivot).
+DELETE FROM enrollments WHERE student_id =5 AND course_id=7; 
+
+-- 20. List all assignments.
+SELECT id AS assignment_id,
+	title AS assignment_title
+FROM assignments;
+
+-- Insert an assignment
+INSERT INTO assignments(title,course_id,created_at,updated_at)
+VALUES
+('Assignment 11',7,NOW(),NOW());
+
+-- Delete Inserted assignment
+DELETE FROM assignments WHERE id =11; 
+
+-- 21. Get all assignments for a particular course.
+SELECT a.title AS assignment_title,
+	c.name AS course_name
+FROM assignments a
+INNER JOIN courses c ON c.id =a.course_id;
+
+-- 22. Get assignment details (with course/instructor info).
+SELECT a.title AS assignment_title,
+	c.name AS course_name,
+	i.name AS instructor_name
+FROM assignments a
+INNER JOIN courses c ON c.id =a.course_id
+INNER JOIN instructors i ON i.id =c.instructor_id;
+
+-- 23. Which instructor teaches the most courses? (count courses per instructor).
+SELECT i.id AS instructor_id,
+	i.name AS instructor_name,
+	COUNT(c.instructor_id) AS total_Course
+FROM instructors i
+LEFT JOIN courses c ON i.id =c.instructor_id
+GROUP BY i.id, i.name
+ORDER BY total_course DESC
+LIMIT 1;
+
+-- 24. Which student is enrolled in the most courses? (count enrollments).
+SELECT s.id AS student_id,
+	s.name AS student_name,
+	COUNT(e.course_id) AS total_course
+FROM students s
+LEFT JOIN enrollments e ON e.student_id =s.id
+GROUP BY s.id, s.name
+ORDER BY total_course DESC
+LIMIT 1;
+
+-- 25. Courses with no students enrolled.
+SELECT c.id AS course_id,
+	c.name AS course_name,
+	e.course_id AS course_id
+FROM courses c
+LEFT JOIN enrollments e ON e.course_id =c.id
+WHERE course_id IS NULL;	
+
+
+
+
+
